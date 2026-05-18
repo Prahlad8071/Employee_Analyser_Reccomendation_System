@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
-import { Search, Filter, Star, Briefcase, Award } from 'lucide-react';
+import { Search, Filter, Star, Briefcase, Award, Trash2, Edit2 } from 'lucide-react';
 
 const Dashboard = () => {
   const [employees, setEmployees] = useState([]);
@@ -27,6 +27,31 @@ const Dashboard = () => {
   const handleSearch = (e) => {
     e.preventDefault();
     fetchEmployees(searchTerm);
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm('Are you sure you want to delete this employee?')) {
+      try {
+        await api.delete(`/employees/${id}`);
+        fetchEmployees();
+        alert('Employee removed successfully');
+      } catch (error) {
+        console.error('Error deleting employee:', error);
+      }
+    }
+  };
+
+  const handleUpdateScore = async (id, currentScore) => {
+    const newScore = window.prompt('Enter new performance score (0-100):', currentScore);
+    if (newScore !== null && newScore !== '') {
+      try {
+        await api.put(`/employees/${id}`, { performanceScore: Number(newScore) });
+        fetchEmployees();
+        alert('Updated data shown');
+      } catch (error) {
+        console.error('Error updating score:', error);
+      }
+    }
   };
 
   return (
@@ -118,6 +143,22 @@ const Dashboard = () => {
                     ))}
                   </div>
                 </div>
+              </div>
+              <div className="mt-6 pt-4 border-t border-slate-700/50 flex justify-end gap-3">
+                <button 
+                  onClick={() => handleUpdateScore(emp._id, emp.performanceScore)}
+                  className="p-2 text-slate-400 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-colors"
+                  title="Update Score"
+                >
+                  <Edit2 className="w-4 h-4" />
+                </button>
+                <button 
+                  onClick={() => handleDelete(emp._id)}
+                  className="p-2 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                  title="Delete Employee"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
             </div>
           ))}
